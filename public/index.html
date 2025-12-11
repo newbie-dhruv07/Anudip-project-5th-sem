@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Management System</title>
+  <style>
+    body { font-family: Arial; padding: 20px; max-width: 700px; margin: auto; }
+    input, button { padding: 8px; margin: 5px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    th { background-color: #f0f0f0; }
+  </style>
+</head>
+
+<body>
+
+<h2>Student Management System</h2>
+
+<!-- Add Student Form -->
+<input id="roll" type="number" placeholder="Roll No">
+<input id="name" type="text" placeholder="Name">
+<input id="course" type="text" placeholder="Course">
+<button onclick="addStudent()">Add Student</button>
+
+<table>
+  <thead>
+    <tr>
+      <th>Roll</th>
+      <th>Name</th>
+      <th>Course</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="tbody"></tbody>
+</table>
+
+<script>
+const API = "http://localhost:3000";
+
+// Load all students
+async function loadStudents() {
+  const res = await fetch(API + "/students");
+  const data = await res.json();
+
+  let html = "";
+  data.forEach(s => {
+    html += `
+      <tr>
+        <td>${s.roll}</td>
+        <td>${s.name}</td>
+        <td>${s.course}</td>
+        <td>
+          <button onclick="deleteStudent(${s.roll})">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("tbody").innerHTML = html;
+}
+
+// Add Student
+async function addStudent() {
+  const roll = Number(document.getElementById("roll").value);
+  const name = document.getElementById("name").value;
+  const course = document.getElementById("course").value;
+
+  if (!roll || !name || !course) {
+    alert("Fill all fields");
+    return;
+  }
+
+  await fetch(API + "/students", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ roll, name, course })
+  });
+
+  loadStudents();
+}
+
+// Delete Student
+async function deleteStudent(roll) {
+  await fetch(API + "/students/" + roll, { method: "DELETE" });
+  loadStudents();
+}
+
+loadStudents();
+</script>
+
+</body>
+</html>
